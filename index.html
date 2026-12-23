@@ -791,15 +791,12 @@ h1{font:500 clamp(46px,7vw,135px)/1.19 'STKaiti','Kaiti SC','KaiTi','Songti SC',
  #folio .fo-tale .book-number{white-space:nowrap;letter-spacing:0}
 }
 
-#title #abbeyStart{position:relative}
 #actions #abbeyOpen{white-space:nowrap;color:#ffe1a5}
 #actions #abbeyOpen kbd,#abbey #homeExit kbd,#abbey footer kbd{display:inline-block}
 .inClock #abbeyOpen,.practising #abbeyOpen{display:none!important}
 @media(max-width:980px),(max-aspect-ratio:5/4){
  #actions #abbeyOpen{position:absolute;top:108%;right:0}
 }
-#title #abbeyStart:before{content:"";position:absolute;left:0;top:24%;width:1px;height:52%;background:#cea56699}
-@media(max-width:560px){#title #routes button{font-size:min(4.1vw,1em);padding-inline:.62em}}
 #abbey{
  position:fixed;inset:0;z-index:5;pointer-events:none;
  color:#fce8bf;font:400 clamp(15px,min(1.38vw,2.55vh),28px)/1.4 var(--script);
@@ -2158,16 +2155,13 @@ body:has(#jishanFilm[data-part=name]) #game{visibility:hidden}
  .dawnOrbit{transform:rotate(-26deg)}
  #dawnArc{transition:none}
 }
-/* Keep the main journey and the unsaved visit separate on the title page. */
+/* Only a saved journey adds a second action. */
 #title #start:has(span){letter-spacing:.27em;text-indent:.27em}
 #title #start span:before{left:16%}
 #title #start span:after{right:16%}
-#routes{display:flex;align-items:center;justify-content:center;margin-top:1.55vh;
+#title #continueRun{margin-top:1.55vh;padding:.5em .88em;white-space:nowrap;
  color:#ffe4ae;font:clamp(18px,min(1.85vw,3.35vh),36px)/1.3 var(--script)}
-#routes button{padding:.5em .88em;white-space:nowrap}
-#continueRun:not([hidden])+#jishanStart{position:relative}
-#continueRun:not([hidden])+#jishanStart:before{position:absolute;content:'';left:0;top:24%;height:52%;width:1px;background:#c19b58a6}
-#routes button:is(:hover,:focus-visible){color:#fff6d3;text-shadow:0 0 1em #eec878}
+#title #continueRun:is(:hover,:focus-visible){color:#fff6d3;text-shadow:0 0 1em #eec878}
 #newRun{margin:auto;max-width:min(26em,90vw);color:#f8e5be;border:1px solid #a98350;padding:1.9em 2em;
  background:linear-gradient(136deg,#172626,#0b1516);font:clamp(16px,min(1.48vw,2.9vh),30px)/1.65 var(--script);
  box-shadow:inset 0 0 0 4px #111b18,inset 0 0 0 5px #ad885b60,0 .8em 5em #000b}
@@ -2178,7 +2172,7 @@ body:has(#jishanFilm[data-part=name]) #game{visibility:hidden}
 #newRun button{padding:.38em .8em;font-size:.96em}
 #confirmNew{border:1px solid #b58a5a;background:#762d21}
 #confirmNew:hover{background:#964031}
-@media(max-height:490px){#routes{margin-top:.3vh}#routes button{padding-block:.28em}}
+@media(max-height:490px){#title #continueRun{margin-top:.3vh;padding-block:.28em}}
 
 /* The two settings stay anchored when the selected cut has a longer name. */
 #title .frontSettings{
@@ -2416,11 +2410,7 @@ body:has(#jishanFilm[data-part=name]) #game{visibility:hidden}
  <div class="front">
    <h1>山海图鉴</h1>
    <button id="start"><span id="continueText">开始</span></button>
-   <div id="routes" hidden>
-     <button id="continueRun" hidden>继续行旅</button>
-     <button id="jishanStart" title="跳过烛龙，直接从基山开始。进度仅在本次游玩中保留。">直入基山</button>
-     <button id="abbeyStart" aria-keyshortcuts="U" title="按 U 进入道门。沿石阶上山，在殿前加点。">南山道门</button>
-   </div>
+   <button id="continueRun" hidden>继续行旅</button>
    <div class="frontSettings"><button id="hard" aria-label="难度，问道" aria-pressed="false"><span>难度</span><b>问道</b></button>
      <button id="cinemaToggle" type="button" aria-label="CG 过场" aria-pressed="true"><span>过场</span><b>CG 版</b></button>
    </div>
@@ -9483,7 +9473,7 @@ three/build/three.module.js:
  const debug=new URLSearchParams(location.search).has('test')
  const direct=document.body.hasAttribute('data-jishan'),shoal=document.body.hasAttribute('data-shoal')
  const lessonRoute=['stele','homecoming','palms'].find(k=>document.body.hasAttribute('data-'+k))||''
- const prompt=$('newRun'),resume=$('continueRun'),mountain=$('jishanStart')
+ const prompt=$('newRun'),resume=$('continueRun')
  const isHard=()=>hard.getAttribute('aria-pressed')==='true'
  const slot=()=>'shqs.chuandeng.v1'+(isHard()?'.hard':'')
  let busy=false,stopCover
@@ -9516,7 +9506,6 @@ three/build/three.module.js:
    if(direct||shoal||lessonRoute)return
    const progress=available()
    $('continueText').textContent=progress?'从头开始':'开始'
-   $('routes').hidden=false
    resume.hidden=!progress
  }
  function choose(code){
@@ -9530,12 +9519,10 @@ three/build/three.module.js:
  $('cancelNew').onclick=()=>prompt.close()
  $('confirmNew').onclick=()=>{
    try{localStorage.removeItem(slot())}
-   catch{$('newText').textContent='存档无法清除。可返回封面，选「直入基山」临时游玩。';return}
+   catch{$('newText').textContent='存档无法清除。请检查浏览器的存储权限后重试。';return}
    prompt.close();launch('new','Enter')
  }
  resume.onclick=()=>{if(available())launch('resume','Enter');else refresh()}
- mountain.onclick=()=>launch('jishan','Enter')
- $('abbeyStart').onclick=()=>launch('abbey','Enter')
  // Cover-space coordinates follow the same crop as the painted mountains.
 function mountainMist(host){
  const {sin,cos,min,max,floor}=Math
@@ -9962,7 +9949,7 @@ function traveller(host){
    // Only explicit continuation may read a journey. A rehearsal has no slot.
    data.checkpoint=route==='new'||route==='resume'?slot():''
    data.begin=code
-   start.disabled=hard.disabled=resume.disabled=mountain.disabled=true
+   start.disabled=hard.disabled=resume.disabled=true
    stopCover?.();stopCover=null
    $('title').querySelector('.coverAir')?.remove()
    compass()
@@ -9976,7 +9963,6 @@ function traveller(host){
  }
  function key(e){
    if(busy||prompt.open||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
-   if(e.code==='KeyU'&&!direct&&!shoal){e.preventDefault();e.stopImmediatePropagation();launch('abbey','KeyU');return}
    if(['ArrowLeft','ArrowRight'].includes(e.code)){
      e.preventDefault()
      if(e.target===cinemaToggle)cinemaToggle.click()
@@ -10001,7 +9987,7 @@ function traveller(host){
    else url.searchParams.delete('difficulty')
    if(url.href!==location.href)history.replaceState(history.state,'',url)
    busy=false
-   start.disabled=hard.disabled=resume.disabled=mountain.disabled=false
+   start.disabled=hard.disabled=resume.disabled=false
    if($('cinemaToggle'))$('cinemaToggle').disabled=false
    refresh()
    addEventListener('storage',refresh)
